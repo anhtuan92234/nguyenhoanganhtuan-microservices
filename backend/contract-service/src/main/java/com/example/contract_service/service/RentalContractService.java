@@ -1,17 +1,24 @@
 package com.example.contract_service.service;
 
+import com.example.contract_service.client.RoomClient;
+import com.example.contract_service.dto.RoomResponse;
 import com.example.contract_service.entity.RentalContract;
+import com.example.contract_service.exception.ResourceNotFoundException;
 import com.example.contract_service.repository.RentalContractRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class RentalContractService {
 
     private final RentalContractRepository repository;
+    private final RoomClient roomClient;
 
-    public RentalContractService(RentalContractRepository repository) {
+    public RentalContractService(RentalContractRepository repository,
+                                 RoomClient roomClient) {
         this.repository = repository;
+        this.roomClient = roomClient;
     }
 
     public List<RentalContract> getAll() {
@@ -20,11 +27,16 @@ public class RentalContractService {
 
     public RentalContract getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy hợp đồng với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng với ID: " + id));
     }
 
     public List<RentalContract> getByStatus(String status) {
         return repository.findByStatus(status);
+    }
+
+    // Gọi sang room-service để lấy thông tin phòng
+    public RoomResponse getRoom(Long roomId) {
+        return roomClient.getById(roomId);
     }
 
     public RentalContract create(RentalContract contract) {

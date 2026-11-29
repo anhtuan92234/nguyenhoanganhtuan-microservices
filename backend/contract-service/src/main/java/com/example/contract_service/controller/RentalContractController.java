@@ -1,5 +1,6 @@
 package com.example.contract_service.controller;
 
+import com.example.contract_service.dto.RoomResponse;
 import com.example.contract_service.entity.RentalContract;
 import com.example.contract_service.service.RentalContractService;
 import jakarta.validation.Valid;
@@ -29,6 +30,11 @@ public class RentalContractController {
     @GetMapping("/{id}")
     public RentalContract getById(@PathVariable Long id) {
         return service.getById(id);
+    }
+
+    @GetMapping("/room/{id}")
+    public RoomResponse getRoomById(@PathVariable Long id) {
+        return service.getRoom(id);
     }
 
     @PostMapping
