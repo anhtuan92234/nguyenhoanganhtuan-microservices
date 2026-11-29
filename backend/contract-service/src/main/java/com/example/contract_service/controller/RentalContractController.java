@@ -1,5 +1,7 @@
 package com.example.contract_service.controller;
 
+import com.example.contract_service.dto.ContractRequest;
+import com.example.contract_service.dto.ContractResponse;
 import com.example.contract_service.dto.RoomResponse;
 import com.example.contract_service.entity.RentalContract;
 import com.example.contract_service.service.RentalContractService;
@@ -38,8 +40,10 @@ public class RentalContractController {
     }
 
     @PostMapping
-    public ResponseEntity<RentalContract> create(@Valid @RequestBody RentalContract contract) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(contract));
+    public ResponseEntity<ContractResponse> create(@Valid @RequestBody ContractRequest request) {
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(service.createContract(request));
     }
 
     @PutMapping("/{id}")

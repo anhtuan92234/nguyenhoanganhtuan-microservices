@@ -49,6 +49,9 @@ public class RentalContract {
     @Column(name = "deposit_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal depositAmount;
 
+    @Column(name = "total_amount", precision = 15, scale = 2)
+    private BigDecimal totalAmount;
+
     @Size(max = 30)
     @Column(name = "status", nullable = false, length = 30)
     private String status = "ACTIVE"; // ACTIVE, EXPIRED, TERMINATED
@@ -68,7 +71,10 @@ public class RentalContract {
     public RentalContract() {
     }
 
-    public Long getId() { return id; }
+    public Long getId() { 
+        return id; 
+    }
+
     public void setId(Long id) { this.id = id; }
 
     public String getContractCode() { return contractCode; }
@@ -86,11 +92,26 @@ public class RentalContract {
     public LocalDate getEndDate() { return endDate; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
 
-    public BigDecimal getMonthlyRent() { return monthlyRent; }
-    public void setMonthlyRent(BigDecimal monthlyRent) { this.monthlyRent = monthlyRent; }
+    public BigDecimal getMonthlyRent() { 
+        return monthlyRent; 
+    }
+    public void setMonthlyRent(BigDecimal monthlyRent) { 
+        this.monthlyRent = monthlyRent; 
+    }
 
-    public BigDecimal getDepositAmount() { return depositAmount; }
-    public void setDepositAmount(BigDecimal depositAmount) { this.depositAmount = depositAmount; }
+    public BigDecimal getDepositAmount() { 
+        return depositAmount; 
+    }
+    public void setDepositAmount(BigDecimal depositAmount) { 
+        this.depositAmount = depositAmount; 
+    }
+
+    public BigDecimal getTotalAmount() {
+         return totalAmount;
+    }
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
