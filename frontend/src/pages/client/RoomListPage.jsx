@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { roomService } from "../../services/roomService";
 import { contractService } from "../../services/contractService";
+import { formatApiError } from "../../utils/errorMessage";
 import RoomCard from "../../components/RoomCard";
 import ContractDraftPanel from "../../components/ContractDraftPanel";
 
 export default function RoomListPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const preselectedRoomId = location.state?.preselectedRoomId;
+
   const [rooms, setRooms] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [searchText, setSearchText] = useState("");
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,17 +29,23 @@ export default function RoomListPage() {
   });
 
   useEffect(() => {
-    fetchRooms();
-  }, []);
-
-  async function fetchRooms() {
-    try {
-      const data = await roomService.getAll();
-      setRooms(data);
-    } catch (error) {
-      alert(error.response?.data?.message || "Không thể tải danh sách phòng từ Room Service!");
+    async function loadRooms() {
+      try {
+        const data = await roomService.getAll(statusFilter || undefined);
+        setRooms(data);
+        if (preselectedRoomId) {
+          const found = data.find((r) => r.id === preselectedRoomId && r.status === "AVAILABLE");
+          if (found) {
+            setSelectedRoom(found);
+            setFormData((prev) => ({ ...prev, depositAmount: found.depositAmount || 0 }));
+          }
+        }
+      } catch (error) {
+        alert(formatApiError(error, "Không thể tải danh sách phòng từ Room Service!"));
+      }
     }
-  }
+    loadRooms();
+  }, [statusFilter, preselectedRoomId]);
 
   function handleSelectRoom(room) {
     setSelectedRoom(room);
@@ -79,30 +91,53 @@ export default function RoomListPage() {
       const result = await contractService.create(contractData);
       navigate("/contract-success", { state: { contract: result } });
     } catch (error) {
-      const backendMsg = error.response?.data?.message;
-      const fieldErrors = error.response?.data?.errors;
-      if (fieldErrors) {
-        const detail = Object.values(fieldErrors).join("\n");
-        alert(`${backendMsg}:\n${detail}`);
-      } else {
-        alert(backendMsg || "Không thể lập hợp đồng thuê phòng!");
-      }
+      alert(formatApiError(error, "Không thể lập hợp đồng thuê phòng!"));
     } finally {
       setLoading(false);
     }
   }
 
+  const visibleRooms = rooms.filter((room) => {
+    if (!searchText.trim()) return true;
+    const q = searchText.trim().toLowerCase();
+    return (
+      String(room.roomNumber || "").toLowerCase().includes(q) ||
+      String(room.buildingName || "").toLowerCase().includes(q) ||
+      String(room.roomTypeName || "").toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div>
-      <h2 style={{ fontSize: "22px", marginBottom: "16px" }}>Danh sách phòng trọ</h2>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
+        <h2 style={{ fontSize: "22px" }}>Danh sách phòng trọ</h2>
+
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <input type="text" value={searchText} onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Tìm số phòng, khu trọ, loại phòng..."
+            style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }}
+          />
+
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
+            style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }}
+          >
+            <option value="">Tất cả trạng thái</option>
+            <option value="AVAILABLE">Còn trống (AVAILABLE)</option>
+            <option value="RENTED">Đã thuê (RENTED)</option>
+            <option value="MAINTENANCE">Bảo trì (MAINTENANCE)</option>
+          </select>
+        </div>
+      </div>
+
       <div className="booking-layout">
         <div className="room-grid">
-          {rooms.map((room) => (
+          {visibleRooms.map((room) => (
             <RoomCard key={room.id} room={room} isSelected={selectedRoom?.id === room.id} onSelectRoom={handleSelectRoom}/>
           ))}
         </div>
 
-        <ContractDraftPanel selectedRoom={selectedRoom} formData={formData} onChange={handleChange} onSubmit={handleCreateContract}
+        <ContractDraftPanel selectedRoom={selectedRoom} formData={formData} onChange={handleChange}
+          onSubmit={handleCreateContract}
           loading={loading}
           onClearRoom={() => setSelectedRoom(null)}
         />

@@ -11,4 +11,18 @@ export const roomService = {
     const response = await roomApi.get(`/rooms/${id}`);
     return response.data;
   },
+
+  create: async (data) => {
+    const response = await roomApi.post("/rooms", data);
+    return response.data;
+  },
+
+  update: async (id, data) => {
+    const response = await roomApi.put(`/rooms/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id) => {
+    await roomApi.delete(`/rooms/${id}`);
+  },
 };

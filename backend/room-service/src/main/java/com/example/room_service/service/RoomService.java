@@ -4,6 +4,7 @@ import com.example.room_service.dto.RoomRequest;
 import com.example.room_service.dto.RoomResponse;
 import com.example.room_service.entity.Building;
 import com.example.room_service.entity.Room;
+import com.example.room_service.entity.RoomImage;
 import com.example.room_service.entity.RoomType;
 import com.example.room_service.exception.ResourceNotFoundException;
 import com.example.room_service.repository.BuildingRepository;
@@ -20,13 +21,20 @@ public class RoomService {
     private final BuildingRepository buildingRepository;
     private final RoomTypeRepository roomTypeRepository;
 
-    public RoomService(RoomRepository roomRepository,BuildingRepository buildingRepository,RoomTypeRepository roomTypeRepository) {
+    public RoomService(RoomRepository roomRepository,
+                       BuildingRepository buildingRepository,
+                       RoomTypeRepository roomTypeRepository) {
         this.roomRepository = roomRepository;
         this.buildingRepository = buildingRepository;
         this.roomTypeRepository = roomTypeRepository;
     }
 
     private RoomResponse toResponse(Room room) {
+        List<String> imageUrls = room.getImages() == null
+                ? List.of()
+                : room.getImages().stream()
+                        .map(RoomImage::getImageUrl)
+                        .toList();
         return new RoomResponse(
                 room.getId(),
                 room.getRoomNumber(),
@@ -40,8 +48,31 @@ public class RoomService {
                 room.getBuilding() != null ? room.getBuilding().getId() : null,
                 room.getBuilding() != null ? room.getBuilding().getName() : null,
                 room.getRoomType() != null ? room.getRoomType().getId() : null,
-                room.getRoomType() != null ? room.getRoomType().getName() : null
+                room.getRoomType() != null ? room.getRoomType().getName() : null,
+                imageUrls
         );
+    }
+    
+    private void applyImages(Room room, List<String> imageUrls) {
+        if (room.getImages() == null) {
+            room.setImages(new java.util.ArrayList<>());
+        }
+        room.getImages().clear();
+        if (imageUrls == null) {
+            return;
+        }
+        
+        imageUrls.stream()
+            .filter(url -> url != null && !url.isBlank())
+            .map(String::trim)
+            .distinct()
+            .limit(3)
+            .forEach(url -> {
+                RoomImage img = new RoomImage();
+                img.setImageUrl(url);
+                img.setRoom(room);
+                room.getImages().add(img);
+            });
     }
 
     public List<RoomResponse> getAll() {
@@ -79,6 +110,8 @@ public class RoomService {
         room.setBuilding(building);
         room.setRoomType(roomType);
 
+        applyImages(room, request.images());
+
         return toResponse(roomRepository.save(room));
     }
 
@@ -102,6 +135,8 @@ public class RoomService {
         if (request.status() != null && !request.status().isBlank()) {
             existing.setStatus(request.status());
         }
+
+        applyImages(existing, request.images());
 
         return toResponse(roomRepository.save(existing));
     }

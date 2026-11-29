@@ -13,6 +13,9 @@ export default function Header() {
         <NavLink to="/rooms">
           Danh sách phòng
         </NavLink>
+        <NavLink to="/contracts">
+          Tra cứu hợp đồng
+        </NavLink>
         <NavLink to="/admin">
           Quản trị (Admin)
         </NavLink>

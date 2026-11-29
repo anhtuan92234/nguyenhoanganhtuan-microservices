@@ -1,8 +1,12 @@
 package com.example.room_service.service;
 
+import com.example.room_service.dto.BuildingRequest;
+import com.example.room_service.dto.BuildingResponse;
 import com.example.room_service.entity.Building;
+import com.example.room_service.exception.ResourceNotFoundException;
 import com.example.room_service.repository.BuildingRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
@@ -14,34 +18,42 @@ public class BuildingService {
         this.repository = repository;
     }
 
-    public List<Building> getAll() {
-        return repository.findAll();
+    private BuildingResponse toResponse(Building b) {
+        return new BuildingResponse(b.getId(), b.getName(), b.getAddress(), b.getDescription(), b.getStatus());
     }
 
-    public Building getById(Long id) {
-        return repository.findById(id) .orElseThrow(() -> new RuntimeException("Không tìm thấy khu trọ/tòa nhà với ID: " + id));
+    public List<BuildingResponse> getAll() {
+        return repository.findAll().stream().map(this::toResponse).toList();
     }
 
-    public Building create(Building building) {
-        if (building.getStatus() == null || building.getStatus().isBlank()) {
-            building.setStatus("ACTIVE");
+    public BuildingResponse getById(Long id) {
+        Building b = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khu trọ với ID: " + id));
+        return toResponse(b);
+    }
+
+    public BuildingResponse create(BuildingRequest req) {
+        Building b = new Building();
+        b.setName(req.name());
+        b.setAddress(req.address());
+        b.setDescription(req.description());
+        b.setStatus(req.status() != null && !req.status().isBlank() ? req.status() : "ACTIVE");
+        return toResponse(repository.save(b));
+    }
+
+    public BuildingResponse update(Long id, BuildingRequest req) {
+        Building b = repository.findById(id)  .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khu trọ với ID: " + id));
+        b.setName(req.name());
+        b.setAddress(req.address());
+        b.setDescription(req.description());
+        if (req.status() != null && !req.status().isBlank()) {
+            b.setStatus(req.status());
         }
-        return repository.save(building);
-    }
-
-    public Building update(Long id, Building data) {
-        Building existing = getById(id);
-        existing.setName(data.getName());
-        existing.setAddress(data.getAddress());
-        existing.setDescription(data.getDescription());
-        if (data.getStatus() != null && !data.getStatus().isBlank()) {
-            existing.setStatus(data.getStatus());
-        }
-        return repository.save(existing);
+        return toResponse(repository.save(b));
     }
 
     public void delete(Long id) {
-        Building existing = getById(id);
-        repository.delete(existing);
+        Building b = repository.findById(id) .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khu trọ với ID: " + id));
+        repository.delete(b);
     }
 }

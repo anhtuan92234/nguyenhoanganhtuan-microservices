@@ -1,11 +1,13 @@
 package com.example.room_service.controller;
 
-import com.example.room_service.entity.Building;
+import com.example.room_service.dto.BuildingRequest;
+import com.example.room_service.dto.BuildingResponse;
 import com.example.room_service.service.BuildingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -19,23 +21,23 @@ public class BuildingController {
     }
 
     @GetMapping
-    public List<Building> getAll() {
+    public List<BuildingResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public Building getById(@PathVariable Long id) {
+    public BuildingResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Building> create(@Valid @RequestBody Building building) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(building));
+    public ResponseEntity<BuildingResponse> create(@Valid @RequestBody BuildingRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public Building update(@PathVariable Long id, @Valid @RequestBody Building building) {
-        return service.update(id, building);
+    public BuildingResponse update(@PathVariable Long id, @Valid @RequestBody BuildingRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")

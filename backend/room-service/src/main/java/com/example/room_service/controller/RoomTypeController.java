@@ -1,11 +1,13 @@
 package com.example.room_service.controller;
 
-import com.example.room_service.entity.RoomType;
+import com.example.room_service.dto.RoomTypeRequest;
+import com.example.room_service.dto.RoomTypeResponse;
 import com.example.room_service.service.RoomTypeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -19,23 +21,29 @@ public class RoomTypeController {
     }
 
     @GetMapping
-    public List<RoomType> getAll() {
+    public List<RoomTypeResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public RoomType getById(@PathVariable Long id) {
+    public RoomTypeResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<RoomType> create(@Valid @RequestBody RoomType roomType) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(roomType));
+    public ResponseEntity<RoomTypeResponse> create(
+            @Valid @RequestBody RoomTypeRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public RoomType update(@PathVariable Long id, @Valid @RequestBody RoomType roomType) {
-        return service.update(id, roomType);
+    public RoomTypeResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody RoomTypeRequest request) {
+
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
