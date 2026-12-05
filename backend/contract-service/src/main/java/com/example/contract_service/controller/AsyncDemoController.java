@@ -1,6 +1,6 @@
 package com.example.contract_service.controller;
 
-import com.example.contract_service.service.EmailService;
+import com.example.contract_service.messaging.EmailProducer;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/demo")
 public class AsyncDemoController {
 
-    private final EmailService emailService;
+    private final EmailProducer emailProducer;
 
-    public AsyncDemoController(EmailService emailService) {
-        this.emailService = emailService;
+    public AsyncDemoController(EmailProducer emailProducer) {
+        this.emailProducer = emailProducer;
     }
 
     @PostMapping("/order")
@@ -21,7 +21,7 @@ public class AsyncDemoController {
         System.out.println("Request Thread: " + Thread.currentThread().getName());
         Thread.sleep(1000);
         System.out.println("Lưu thông tin thành công");
-        emailService.sendEmail();
+        emailProducer.sendMessage("Gửi Email xác nhận đơn hàng");
         System.out.println("Trả Response cho Client");
         return "Đặt hàng thành công";
     }
