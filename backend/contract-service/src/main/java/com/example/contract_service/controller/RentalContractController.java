@@ -1,14 +1,15 @@
 package com.example.contract_service.controller;
 
+import com.example.contract_service.client.RoomClient;
 import com.example.contract_service.dto.ContractRequest;
 import com.example.contract_service.dto.ContractResponse;
-import com.example.contract_service.dto.RoomResponse;
 import com.example.contract_service.entity.RentalContract;
 import com.example.contract_service.service.RentalContractService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -35,15 +36,15 @@ public class RentalContractController {
     }
 
     @GetMapping("/room/{id}")
-    public RoomResponse getRoomById(@PathVariable Long id) {
+    public RoomClient.RoomInfo getRoomById(@PathVariable Long id) {
         return service.getRoom(id);
     }
 
     @PostMapping
     public ResponseEntity<ContractResponse> create(@Valid @RequestBody ContractRequest request) {
         return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(service.createContract(request));
+                .status(HttpStatus.CREATED)
+                .body(service.createContract(request));
     }
 
     @PutMapping("/{id}")

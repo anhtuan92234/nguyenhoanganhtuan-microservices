@@ -15,5 +15,6 @@ public record ContractResponse(
         BigDecimal monthlyRent,
         BigDecimal depositAmount,
         BigDecimal totalAmount,
-        String status
+        String status,
+        String notes
 ) {}
