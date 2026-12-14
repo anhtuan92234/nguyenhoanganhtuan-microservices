@@ -10,14 +10,13 @@ import java.util.List;
 
 @Service
 public class ContractExtensionService {
-
     private final ContractExtensionRepository extensionRepository;
     private final RentalContractRepository contractRepository;
 
     public ContractExtensionService(ContractExtensionRepository extensionRepository,
-                                    RentalContractRepository contractRepository) {
-        this.extensionRepository = extensionRepository;
-        this.contractRepository = contractRepository;
+        RentalContractRepository contractRepository) {
+            this.extensionRepository = extensionRepository;
+            this.contractRepository = contractRepository;
     }
 
     public List<ContractExtension> getAll() {
@@ -44,12 +43,12 @@ public class ContractExtensionService {
         if (ext.getExtendedDate() == null) {
             ext.setExtendedDate(LocalDate.now());
         }
-
         ContractExtension saved = extensionRepository.save(ext);
 
         // Cập nhật ngày kết thúc và giá thuê mới cho hợp đồng
         contract.setEndDate(ext.getNewEndDate());
         contract.setMonthlyRent(ext.getNewMonthlyRent());
+        contract.setExpiryReminderSent(false);
         contractRepository.save(contract);
 
         return saved;

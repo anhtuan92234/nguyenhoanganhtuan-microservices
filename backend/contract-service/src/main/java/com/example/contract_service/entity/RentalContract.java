@@ -2,6 +2,7 @@ package com.example.contract_service.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -14,7 +15,6 @@ import java.util.List;
 @Entity
 @Table(name = "contracts")
 public class RentalContract {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -49,7 +49,8 @@ public class RentalContract {
     @Column(name = "deposit_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal depositAmount;
 
-    @Column(name = "total_amount", precision = 15, scale = 2)
+    @NotNull(message = "Tổng tiền không được để trống")
+    @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount;
 
     @Size(max = 30)
@@ -67,6 +68,10 @@ public class RentalContract {
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<ContractExtension> extensions = new ArrayList<>();
+
+    @ColumnDefault("0")
+    @Column(name = "expiry_reminder_sent", nullable = false)
+    private boolean expiryReminderSent = false;
 
     public RentalContract() {
     }
@@ -113,15 +118,38 @@ public class RentalContract {
         this.totalAmount = totalAmount;
     }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getStatus() { 
+        return status; 
+    }
+    public void setStatus(String status) { 
+        this.status = status; 
+    }
 
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
+    public String getNotes() { 
+        return notes; 
+    }
+    public void setNotes(String notes) {
+        this.notes = notes; 
+    }
 
-    public List<ContractTenant> getOccupants() { return occupants; }
-    public void setOccupants(List<ContractTenant> occupants) { this.occupants = occupants; }
+    public List<ContractTenant> getOccupants() { 
+        return occupants; 
+    }
+    public void setOccupants(List<ContractTenant> occupants) { 
+        this.occupants = occupants; 
+    }
 
-    public List<ContractExtension> getExtensions() { return extensions; }
-    public void setExtensions(List<ContractExtension> extensions) { this.extensions = extensions; }
+    public List<ContractExtension> getExtensions() { 
+        return extensions; 
+    }
+    public void setExtensions(List<ContractExtension> extensions) { 
+        this.extensions = extensions; 
+    }
+
+    public boolean isExpiryReminderSent() {
+        return expiryReminderSent;
+    }
+    public void setExpiryReminderSent(boolean expiryReminderSent) {
+        this.expiryReminderSent = expiryReminderSent;
+    }
 }

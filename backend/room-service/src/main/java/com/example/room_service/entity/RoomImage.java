@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 @Entity
 @Table(name = "room_images")
 public class RoomImage {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,15 +26,35 @@ public class RoomImage {
     public RoomImage() {
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+    }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
 
-    public Boolean getIsThumbnail() { return isThumbnail; }
-    public void setIsThumbnail(Boolean isThumbnail) { this.isThumbnail = isThumbnail; }
+    public String getImageUrl() { 
+        return imageUrl; 
+    }
 
-    public Room getRoom() { return room; }
-    public void setRoom(Room room) { this.room = room; }
+    public void setImageUrl(String imageUrl) { 
+        this.imageUrl = imageUrl; 
+    }
+
+    public Boolean getIsThumbnail() { 
+        return isThumbnail; 
+    }
+
+    public void setIsThumbnail(Boolean isThumbnail) { 
+        this.isThumbnail = isThumbnail; 
+    }
+
+    public Room getRoom() { 
+        return room; 
+    }
+
+    public void setRoom(Room room) { 
+        this.room = room; 
+    }
 }

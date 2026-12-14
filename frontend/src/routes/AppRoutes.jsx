@@ -10,6 +10,8 @@ import DashboardPage from "../pages/admin/DashboardPage";
 import RoomManagePage from "../pages/admin/RoomManagePage";
 import BuildingManagePage from "../pages/admin/BuildingManagePage";
 import ContractManagePage from "../pages/admin/ContractManagePage";
+import TenantManagePage from "../pages/admin/TenantManagePage";
+import InvoiceManagePage from "../pages/admin/InvoiceManagePage";
 
 export default function AppRoutes() {
   return (
@@ -27,7 +29,9 @@ export default function AppRoutes() {
           <Route index element={<DashboardPage />} />
           <Route path="rooms" element={<RoomManagePage />} />
           <Route path="buildings" element={<BuildingManagePage />} />
+          <Route path="tenants" element={<TenantManagePage />} />
           <Route path="contracts" element={<ContractManagePage />} />
+          <Route path="invoices" element={<InvoiceManagePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

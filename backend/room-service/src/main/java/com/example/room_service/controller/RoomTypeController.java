@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/room-types")
 public class RoomTypeController {
-
     private final RoomTypeService service;
 
     public RoomTypeController(RoomTypeService service) {
@@ -31,18 +30,12 @@ public class RoomTypeController {
     }
 
     @PostMapping
-    public ResponseEntity<RoomTypeResponse> create(
-            @Valid @RequestBody RoomTypeRequest request) {
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.create(request));
+    public ResponseEntity<RoomTypeResponse> create(@Valid @RequestBody RoomTypeRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public RoomTypeResponse update(
-            @PathVariable Long id,
-            @Valid @RequestBody RoomTypeRequest request) {
-
+    public RoomTypeResponse update(@PathVariable Long id, @Valid @RequestBody RoomTypeRequest request) {
         return service.update(id, request);
     }
 

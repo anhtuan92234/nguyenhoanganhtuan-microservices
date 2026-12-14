@@ -11,39 +11,41 @@ import com.example.contract_service.exception.ResourceNotFoundException;
 import com.example.contract_service.messaging.ContractEventProducer;
 import com.example.contract_service.repository.ContractTenantRepository;
 import com.example.contract_service.repository.RentalContractRepository;
+import com.example.contract_service.client.TenantClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class RentalContractService {
-
     private final RentalContractRepository repository;
     private final ContractTenantRepository tenantRepository;
     private final RoomClient roomClient;
     private final ContractEventProducer contractEventProducer;
+    private final TenantClient tenantClient;
 
     public RentalContractService(
-            RentalContractRepository repository,
-            ContractTenantRepository tenantRepository,
-            RoomClient roomClient,
-            ContractEventProducer contractEventProducer) {
-        this.repository = repository;
-        this.tenantRepository = tenantRepository;
-        this.roomClient = roomClient;
-        this.contractEventProducer = contractEventProducer;
-    }
-
+        RentalContractRepository repository,
+        ContractTenantRepository tenantRepository,
+        RoomClient roomClient,
+        TenantClient tenantClient,
+        ContractEventProducer contractEventProducer) {
+            this.repository = repository;
+            this.tenantRepository = tenantRepository;
+            this.roomClient = roomClient;
+            this.tenantClient = tenantClient;
+            this.contractEventProducer = contractEventProducer;
+        }
+        
     public List<RentalContract> getAll() {
         return repository.findAll();
     }
 
     public RentalContract getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng với ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng với ID: " + id));
     }
 
     public List<RentalContract> getByStatus(String status) {
@@ -106,18 +108,34 @@ public class RentalContractService {
         // 2. Kiểm tra tình trạng phòng
         if (!"AVAILABLE".equalsIgnoreCase(room.status())) {
             throw new IllegalArgumentException("Phòng " + room.roomNumber()
-                    + " hiện không khả dụng (trạng thái: " + room.status() + ")");
+            + " hiện không khả dụng (trạng thái: " + room.status() + ")");
+        }
+
+        // Kiểm tra khách thuê chính
+        TenantClient.TenantInfo primaryTenant = tenantClient.getTenantById(request.primaryTenantId());
+        if (!"ACTIVE".equalsIgnoreCase(primaryTenant.status())) {
+            throw new IllegalArgumentException("Khách thuê chính không ở trạng thái ACTIVE");
+        }
+        
+        // Kiểm tra toàn bộ người ở trong hợp đồng (nếu có truyền danh sách)
+        if (request.occupants() != null) {
+            for (ContractOccupantRequest occupant : request.occupants()) {
+                if (occupant.tenantId() != null) {
+                    TenantClient.TenantInfo tenant = tenantClient.getTenantById(occupant.tenantId());
+                    if (!"ACTIVE".equalsIgnoreCase(tenant.status())) {
+                        throw new IllegalArgumentException("Khách thuê " + tenant.fullName() + " không ở trạng thái ACTIVE");
+                    }
+                }
+            }
         }
 
         // 3. Lấy giá thuê, tiền đặt cọc và tính tổng tiền thuê theo số tháng
         BigDecimal monthlyRent = room.monthlyPrice();
-        BigDecimal depositAmount = request.depositAmount() != null
-                ? request.depositAmount()
-                : room.depositAmount();
+        BigDecimal depositAmount = request.depositAmount() != null ? request.depositAmount() : room.depositAmount();
 
         long months = ChronoUnit.MONTHS.between(
-                request.startDate().withDayOfMonth(1),
-                request.endDate().withDayOfMonth(1)
+            request.startDate().withDayOfMonth(1),
+            request.endDate().withDayOfMonth(1)
         );
         if (months < 1) {
             months = 1;
@@ -128,10 +146,10 @@ public class RentalContractService {
         Long resolvedPrimaryTenantId = request.primaryTenantId();
         if (resolvedPrimaryTenantId == null && request.occupants() != null && !request.occupants().isEmpty()) {
             resolvedPrimaryTenantId = request.occupants().stream()
-                    .filter(occ -> Boolean.TRUE.equals(occ.isPrimaryHolder()))
-                    .map(ContractOccupantRequest::tenantId)
-                    .findFirst()
-                    .orElse(request.occupants().get(0).tenantId());
+            .filter(occ -> Boolean.TRUE.equals(occ.isPrimaryHolder()))
+            .map(ContractOccupantRequest::tenantId)
+            .findFirst()
+            .orElse(request.occupants().get(0).tenantId());
         }
 
         // 4. Khởi tạo và lưu hợp đồng
@@ -148,6 +166,8 @@ public class RentalContractService {
         contract.setNotes(request.notes());
 
         RentalContract savedContract = repository.save(contract);
+        // Cập nhật trạng thái phòng sau khi tạo hợp đồng
+        roomClient.updateRoomStatus(room.id(), "RENTED");
 
         // 5. Lưu danh sách người ở trong hợp đồng
         if (request.occupants() != null) {
@@ -157,9 +177,9 @@ public class RentalContractService {
                 occupant.setTenantId(occReq.tenantId());
                 occupant.setFullName(occReq.fullName());
                 occupant.setIdCardNumber(occReq.idCardNumber());
-                boolean isPrimary = occReq.isPrimaryHolder() != null
-                        ? occReq.isPrimaryHolder()
-                        : (occReq.tenantId() != null && occReq.tenantId().equals(resolvedPrimaryTenantId));
+                boolean isPrimary = occReq.isPrimaryHolder() != null 
+                    ? occReq.isPrimaryHolder()
+                    : (occReq.tenantId() != null && occReq.tenantId().equals(resolvedPrimaryTenantId));
                 occupant.setIsPrimaryHolder(isPrimary);
                 occupant.setJoinedDate(occReq.joinedDate() != null ? occReq.joinedDate() : request.startDate());
 
@@ -183,27 +203,27 @@ public class RentalContractService {
 
         // 7. Trả về ContractResponse đủ 13 trường
         return new ContractResponse(
-                savedContract.getId(),
-                savedContract.getContractCode(),
-                room.id(),
-                room.roomNumber(),
-                room.buildingName(),
-                savedContract.getPrimaryTenantId(),
-                savedContract.getStartDate(),
-                savedContract.getEndDate(),
-                savedContract.getMonthlyRent(),
-                savedContract.getDepositAmount(),
-                savedContract.getTotalAmount(),
-                savedContract.getStatus(),
-                savedContract.getNotes()
+            savedContract.getId(),
+            savedContract.getContractCode(),
+            room.id(),
+            room.roomNumber(),
+            room.buildingName(),
+            savedContract.getPrimaryTenantId(),
+            savedContract.getStartDate(),
+            savedContract.getEndDate(),
+            savedContract.getMonthlyRent(),
+            savedContract.getDepositAmount(),
+            savedContract.getTotalAmount(),
+            savedContract.getStatus(),
+            savedContract.getNotes()
         );
     }
 
     // Kiểm tra ngày hợp đồng
     private void validateDates(RentalContract contract) {
         if (contract.getStartDate() != null
-                && contract.getEndDate() != null
-                && contract.getEndDate().isBefore(contract.getStartDate())) {
+        && contract.getEndDate() != null
+        && contract.getEndDate().isBefore(contract.getStartDate())) {
             throw new IllegalArgumentException("Ngày kết thúc hợp đồng không được nhỏ hơn ngày bắt đầu");
         }
     }

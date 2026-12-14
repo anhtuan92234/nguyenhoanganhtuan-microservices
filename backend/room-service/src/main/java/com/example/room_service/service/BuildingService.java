@@ -11,7 +11,6 @@ import java.util.List;
 
 @Service
 public class BuildingService {
-
     private final BuildingRepository repository;
 
     public BuildingService(BuildingRepository repository) {

@@ -19,19 +19,16 @@ public class RoomTypeService {
 
     private RoomTypeResponse toResponse(RoomType roomType) {
         return new RoomTypeResponse(
-                roomType.getId(),
-                roomType.getName(),
-                roomType.getAmenities(),
-                roomType.getDescription()
+            roomType.getId(),
+            roomType.getName(),
+            roomType.getAmenities(),
+            roomType.getDescription()
         );
     }
 
     // Lấy danh sách loại phòng
     public List<RoomTypeResponse> getAll() {
-        return repository.findAll()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return repository.findAll().stream().map(this::toResponse).toList();
     }
 
     // Lấy loại phòng theo ID

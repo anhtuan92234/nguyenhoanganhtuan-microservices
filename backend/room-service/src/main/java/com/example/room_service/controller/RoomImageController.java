@@ -11,7 +11,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/room-images")
 public class RoomImageController {
-
     private final RoomImageService service;
 
     public RoomImageController(RoomImageService service) {

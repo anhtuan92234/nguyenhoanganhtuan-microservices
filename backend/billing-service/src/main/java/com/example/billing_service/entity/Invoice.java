@@ -15,7 +15,7 @@ public class Invoice {
     @Column(nullable = false, unique = true, length = 60)
     private String invoiceCode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private Long contractId;
 
     @Column(nullable = false, length = 50)
@@ -48,42 +48,114 @@ public class Invoice {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
 
-    public String getInvoiceCode() { return invoiceCode; }
-    public void setInvoiceCode(String invoiceCode) { this.invoiceCode = invoiceCode; }
+    @Column(name = "last_reminder_date")
+    private LocalDate lastReminderDate;
 
-    public Long getContractId() { return contractId; }
-    public void setContractId(Long contractId) { this.contractId = contractId; }
+    public Long getId() {
+        return id; 
+    }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
 
-    public String getContractCode() { return contractCode; }
-    public void setContractCode(String contractCode) { this.contractCode = contractCode; }
+    public String getInvoiceCode() { 
+        return invoiceCode; 
+    }
+    public void setInvoiceCode(String invoiceCode) { 
+        this.invoiceCode = invoiceCode; 
+    }
 
-    public Long getRoomId() { return roomId; }
-    public void setRoomId(Long roomId) { this.roomId = roomId; }
+    public Long getContractId() { 
+        return contractId; 
+    }
+    public void setContractId(Long contractId) {
+        this.contractId = contractId; 
+    }
 
-    public String getRoomNumber() { return roomNumber; }
-    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
+    public String getContractCode() { 
+        return contractCode; 
+    }
+    public void setContractCode(String contractCode) { 
+        this.contractCode = contractCode; 
+    }
 
-    public Long getTenantId() { return tenantId; }
-    public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
+    public Long getRoomId() { 
+        return roomId; 
+    }
+    public void setRoomId(Long roomId) { 
+        this.roomId = roomId; 
+    }
 
-    public BigDecimal getMonthlyRent() { return monthlyRent; }
-    public void setMonthlyRent(BigDecimal monthlyRent) { this.monthlyRent = monthlyRent; }
+    public String getRoomNumber() { 
+        return roomNumber; 
+    }
+    public void setRoomNumber(String roomNumber) { 
+        this.roomNumber = roomNumber; 
+    }
 
-    public BigDecimal getDepositAmount() { return depositAmount; }
-    public void setDepositAmount(BigDecimal depositAmount) { this.depositAmount = depositAmount; }
+    public Long getTenantId() { 
+        return tenantId; 
+    }
+    public void setTenantId(Long tenantId) { 
+        this.tenantId = tenantId; 
+    }
 
-    public BigDecimal getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
+    public BigDecimal getMonthlyRent() { 
+        return monthlyRent; 
+    }
+    public void setMonthlyRent(BigDecimal monthlyRent) { 
+        this.monthlyRent = monthlyRent; 
+    }
 
-    public LocalDate getDueDate() { return dueDate; }
-    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public BigDecimal getDepositAmount() { 
+        return depositAmount; 
+    }
+    public void setDepositAmount(BigDecimal depositAmount) { 
+        this.depositAmount = depositAmount; 
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public BigDecimal getTotalAmount() { 
+        return totalAmount; 
+    }
+    public void setTotalAmount(BigDecimal totalAmount) { 
+        this.totalAmount = totalAmount; 
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDate getDueDate() { 
+        return dueDate; 
+    }
+    public void setDueDate(LocalDate dueDate) { 
+        this.dueDate = dueDate; 
+    }
+
+    public String getStatus() { 
+        return status; 
+    }
+    public void setStatus(String status) { 
+        this.status = status; 
+    }
+
+    public LocalDateTime getCreatedAt() { 
+        return createdAt; 
+    }
+    public void setCreatedAt(LocalDateTime createdAt) { 
+        this.createdAt = createdAt; 
+    }
+
+    public LocalDateTime getPaidAt() {
+        return paidAt;
+    }
+    public void setPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    public LocalDate getLastReminderDate() {
+        return lastReminderDate;
+    }
+    public void setLastReminderDate(LocalDate lastReminderDate) {
+        this.lastReminderDate = lastReminderDate;
+    }
 }

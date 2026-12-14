@@ -11,9 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "rooms")
+@Table(name = "rooms", uniqueConstraints = {
+    @UniqueConstraint(
+        name = "uk_building_room_number",
+        columnNames = {"building_id", "room_number"}
+    )
+})
 public class Room {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -61,8 +65,7 @@ public class Room {
     @JsonIgnore
     private List<RoomImage> images = new ArrayList<>();
 
-    public Room() {
-    }
+    public Room() {}
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

@@ -15,7 +15,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/contracts")
 public class RentalContractController {
-
     private final RentalContractService service;
 
     public RentalContractController(RentalContractService service) {
@@ -42,9 +41,7 @@ public class RentalContractController {
 
     @PostMapping
     public ResponseEntity<ContractResponse> create(@Valid @RequestBody ContractRequest request) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(service.createContract(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createContract(request));
     }
 
     @PutMapping("/{id}")

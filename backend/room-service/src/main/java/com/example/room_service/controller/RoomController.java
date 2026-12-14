@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/rooms")
 public class RoomController {
-
     private final RoomService service;
 
     public RoomController(RoomService service) {
@@ -47,5 +46,10 @@ public class RoomController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public RoomResponse updateStatus(@PathVariable Long id, @RequestParam String status) {
+        return service.updateStatus(id, status);
     }
 }

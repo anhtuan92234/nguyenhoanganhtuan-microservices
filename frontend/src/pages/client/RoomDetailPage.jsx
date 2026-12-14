@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { roomService } from "../../services/roomService";
 import { formatApiError } from "../../utils/errorMessage";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import AlertMessage from "../../components/common/AlertMessage";
+import StatusBadge from "../../components/common/StatusBadge";
 
 const DEFAULT_ROOM_IMAGES = [
   "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
@@ -34,13 +37,17 @@ export default function RoomDetailPage() {
   }, [id]);
 
   if (loading) {
-    return <div className="card">Đang tải chi tiết phòng...</div>;
+    return (
+      <div className="card">
+        <LoadingSpinner text="Đang tải chi tiết phòng..." />
+      </div>
+    );
   }
 
   if (error || !room) {
     return (
       <div className="card">
-        <p style={{ color: "#dc2626", marginBottom: "12px" }}>{error || "Phòng không tồn tại."}</p>
+        <AlertMessage type="error" message={error || "Phòng không tồn tại."} />
         <Link to="/rooms" className="btn btn-primary" style={{ display: "inline-block", width: "auto" }}>
           ← Quay lại danh sách phòng
         </Link>
@@ -58,16 +65,20 @@ export default function RoomDetailPage() {
 
   return (
     <div className="card" style={{ maxWidth: "760px", margin: "0 auto" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-        <h1 style={{ fontSize: "24px", color: "#0f3a6d" }}>
-          Chi tiết Phòng {roomName}
-        </h1>
-        <span className={`badge ${isAvailable ? "badge-available" : "badge-rented"}`}>
-          {room.status}
-        </span>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "8px",
+          marginBottom: "14px",
+        }}
+      >
+        <h1 style={{ fontSize: "24px", color: "#0f3a6d" }}>Chi tiết Phòng {roomName}</h1>
+        <StatusBadge status={room.status} />
       </div>
 
-      {/* Khu vực hiển thị 3 ảnh phòng */}
       <div style={{ marginBottom: "18px" }}>
         <img src={gallery[activeIndex] || gallery[0]} alt={`Phòng ${roomName} - ảnh ${activeIndex + 1}`}
           style={{
@@ -79,7 +90,8 @@ export default function RoomDetailPage() {
           }}
         />
 
-        <div style={{
+        <div
+          style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
             gap: "10px",
@@ -102,20 +114,45 @@ export default function RoomDetailPage() {
         </div>
       </div>
 
-      <div className="price-text">
-        {price.toLocaleString("vi-VN")} đ / tháng
+      <div className="price-text">{price.toLocaleString("vi-VN")} đ / tháng</div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "12px",
+          margin: "16px 0",
+          lineHeight: "1.7",
+        }}
+      >
+        <p>
+          <strong>Khu trọ / Tòa nhà:</strong> {room.buildingName || `#${room.buildingId}`}
+        </p>
+        <p>
+          <strong>Loại phòng:</strong> {room.roomTypeName || `#${room.roomTypeId}`}
+        </p>
+        <p>
+          <strong>Tiền đặt cọc:</strong> {deposit.toLocaleString("vi-VN")} đ
+        </p>
+        <p>
+          <strong>Diện tích:</strong> {room.area ?? "—"} m²
+        </p>
+        <p>
+          <strong>Tầng số:</strong> {room.floorNumber ?? "—"}
+        </p>
+        <p>
+          <strong>Số người ở tối đa:</strong> {room.maxOccupants ?? 2} người
+        </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", margin: "16px 0", lineHeight: "1.7" }}>
-        <p><strong>Khu trọ / Tòa nhà:</strong> {room.buildingName || `#${room.buildingId}`}</p>
-        <p><strong>Loại phòng:</strong> {room.roomTypeName || `#${room.roomTypeId}`}</p>
-        <p><strong>Tiền đặt cọc:</strong> {deposit.toLocaleString("vi-VN")} đ</p>
-        <p><strong>Diện tích:</strong> {room.area ?? "—"} m²</p>
-        <p><strong>Tầng số:</strong> {room.floorNumber ?? "—"}</p>
-        <p><strong>Số người ở tối đa:</strong> {room.maxOccupants ?? 2} người</p>
-      </div>
-
-      <div style={{ backgroundColor: "#f9fafb", padding: "12px", borderRadius: "8px", marginBottom: "20px" }}>
+      <div
+        style={{
+          backgroundColor: "#f9fafb",
+          padding: "12px",
+          borderRadius: "8px",
+          marginBottom: "20px",
+        }}
+      >
         <strong>Mô tả phòng:</strong>
         <p style={{ marginTop: "6px", color: "#4b5563" }}>
           {room.description || "Chưa có mô tả chi tiết cho phòng này."}
@@ -130,7 +167,14 @@ export default function RoomDetailPage() {
           {isAvailable ? "📝 Lập hợp đồng thuê phòng này" : "Phòng hiện không khả dụng"}
         </button>
 
-        <Link to="/rooms" className="btn" style={{ width: "auto", padding: "10px 20px", backgroundColor: "#e5e7eb", color: "#1f2937" }}>
+        <Link to="/rooms" className="btn"
+          style={{
+            width: "auto",
+            padding: "10px 20px",
+            backgroundColor: "#e5e7eb",
+            color: "#1f2937",
+          }}
+        >
           ← Danh sách phòng
         </Link>
       </div>

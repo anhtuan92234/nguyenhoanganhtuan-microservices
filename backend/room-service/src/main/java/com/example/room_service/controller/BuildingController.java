@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/buildings")
 public class BuildingController {
-
     private final BuildingService service;
 
     public BuildingController(BuildingService service) {

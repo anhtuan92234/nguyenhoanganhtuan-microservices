@@ -10,7 +10,6 @@ import java.util.List;
 @Entity
 @Table(name = "buildings")
 public class Building {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

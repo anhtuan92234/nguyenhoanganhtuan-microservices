@@ -1,20 +1,25 @@
 import { useEffect, useState } from "react";
 import { contractService } from "../../services/contractService";
 import { formatApiError } from "../../utils/errorMessage";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import AlertMessage from "../../components/common/AlertMessage";
+import StatusBadge from "../../components/common/StatusBadge";
 
 export default function ContractLookupPage() {
   const [contracts, setContracts] = useState([]);
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   async function loadContracts(status = statusFilter) {
     try {
       setLoading(true);
+      setErrorMsg("");
       const data = await contractService.getAll(status || undefined);
-      setContracts(data);
+      setContracts(Array.isArray(data) ? data : []);
     } catch (err) {
-      alert(formatApiError(err, "Không thể tải danh sách hợp đồng!"));
+      setErrorMsg(formatApiError(err, "Không thể tải danh sách hợp đồng!"));
     } finally {
       setLoading(false);
     }
@@ -40,30 +45,15 @@ export default function ContractLookupPage() {
         📄 Tra Cứu Hợp Đồng Thuê Phòng
       </h2>
 
-      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "16px" }}>
-        <input
-          type="text"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
+      <AlertMessage type="error" message={errorMsg} onClose={() => setErrorMsg("")} />
+
+      <div className="filter-bar">
+        <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)}
           placeholder="Tìm theo mã hợp đồng (VD: HD-2026-101) hoặc Room ID..."
-          style={{
-            flex: 1,
-            minWidth: "240px",
-            padding: "8px 12px",
-            borderRadius: "6px",
-            border: "1px solid #d1d5db",
-          }}
+          style={{ flex: 1, minWidth: "240px" }}
         />
 
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          style={{
-            padding: "8px 12px",
-            borderRadius: "6px",
-            border: "1px solid #d1d5db",
-          }}
-        >
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">Tất cả trạng thái</option>
           <option value="ACTIVE">Đang hiệu lực (ACTIVE)</option>
           <option value="EXPIRED">Đã hết hạn (EXPIRED)</option>
@@ -72,38 +62,36 @@ export default function ContractLookupPage() {
       </div>
 
       {loading ? (
-        <p>Đang tải dữ liệu hợp đồng...</p>
+        <LoadingSpinner text="Đang tải dữ liệu hợp đồng..." />
       ) : filteredContracts.length === 0 ? (
         <p style={{ color: "#6b7280" }}>Không tìm thấy hợp đồng phù hợp.</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
+        <div className="table-responsive">
+          <table className="data-table">
             <thead>
-              <tr style={{ borderBottom: "2px solid #e5e7eb", textAlign: "left" }}>
-                <th style={{ padding: "10px 8px" }}>Mã hợp đồng</th>
-                <th style={{ padding: "10px 8px" }}>Phòng (ID)</th>
-                <th style={{ padding: "10px 8px" }}>Thời hạn thuê</th>
-                <th style={{ padding: "10px 8px" }}>Giá thuê/tháng</th>
-                <th style={{ padding: "10px 8px" }}>Tiền cọc</th>
-                <th style={{ padding: "10px 8px" }}>Trạng thái</th>
+              <tr>
+                <th>Mã hợp đồng</th>
+                <th>Phòng (ID)</th>
+                <th>Thời hạn thuê</th>
+                <th>Giá thuê/tháng</th>
+                <th>Tiền cọc</th>
+                <th>Trạng thái</th>
               </tr>
             </thead>
             <tbody>
               {filteredContracts.map((c) => (
-                <tr key={c.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                  <td style={{ padding: "10px 8px", fontWeight: 600 }}>{c.contractCode}</td>
-                  <td style={{ padding: "10px 8px" }}>Phòng #{c.roomId}</td>
-                  <td style={{ padding: "10px 8px" }}>
+                <tr key={c.id}>
+                  <td>
+                    <strong>{c.contractCode}</strong>
+                  </td>
+                  <td>Phòng #{c.roomId}</td>
+                  <td>
                     {c.startDate} → {c.endDate}
                   </td>
-                  <td style={{ padding: "10px 8px" }}>
-                    {Number(c.monthlyRent).toLocaleString("vi-VN")} đ
-                  </td>
-                  <td style={{ padding: "10px 8px" }}>
-                    {Number(c.depositAmount).toLocaleString("vi-VN")} đ
-                  </td>
-                  <td style={{ padding: "10px 8px" }}>
-                    <span className="badge badge-available">{c.status}</span>
+                  <td>{Number(c.monthlyRent || 0).toLocaleString("vi-VN")} đ</td>
+                  <td>{Number(c.depositAmount || 0).toLocaleString("vi-VN")} đ</td>
+                  <td>
+                    <StatusBadge status={c.status} />
                   </td>
                 </tr>
               ))}

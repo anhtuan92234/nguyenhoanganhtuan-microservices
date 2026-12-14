@@ -1,6 +1,8 @@
 export default function ContractDraftPanel({
   selectedRoom,
   formData,
+  tenants = [],
+  onSelectTenant,
   onChange,
   onSubmit,
   loading,
@@ -18,7 +20,8 @@ export default function ContractDraftPanel({
         </p>
       ) : (
         <form onSubmit={onSubmit}>
-          <div style={{
+          <div
+            style={{
               backgroundColor: "#eff6ff",
               padding: "10px 12px",
               borderRadius: "6px",
@@ -49,22 +52,44 @@ export default function ContractDraftPanel({
 
           <div className="form-group">
             <label>Mã hợp đồng *</label>
-            <input type="text" name="contractCode" value={formData.contractCode} onChange={onChange} placeholder="VD: HD-2026-105" required/>
+            <input type="text" name="contractCode" value={formData.contractCode} onChange={onChange}
+            placeholder="VD: HD-2026-105" required
+            />
           </div>
+
+          {Array.isArray(tenants) && tenants.length > 0 && onSelectTenant && (
+            <div className="form-group">
+              <label>Chọn nhanh khách thuê có sẵn</label>
+              <select value={formData.primaryTenantId || ""} onChange={(e) => onSelectTenant(e.target.value)}>
+                <option value="">-- Nhập thủ công / Chọn khách thuê --</option>
+                {tenants.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    #{t.id} - {t.fullName} ({t.phone || t.idCardNumber})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="form-group">
             <label>ID Khách thuê chính *</label>
-            <input type="number" name="primaryTenantId" value={formData.primaryTenantId} onChange={onChange} min="1" required/>
+            <input type="number" name="primaryTenantId" value={formData.primaryTenantId} onChange={onChange}
+              min="1" required
+            />
           </div>
 
           <div className="form-group">
             <label>Họ tên khách thuê chính *</label>
-            <input type="text" name="tenantFullName" value={formData.tenantFullName} onChange={onChange} placeholder="Nguyễn Văn A" required/>
+            <input type="text" name="tenantFullName" value={formData.tenantFullName} onChange={onChange}
+              placeholder="Nguyễn Văn A" required
+            />
           </div>
 
           <div className="form-group">
             <label>Số CCCD *</label>
-            <input type="text" name="idCardNumber" value={formData.idCardNumber} onChange={onChange} placeholder="079204001234" required/>
+            <input type="text" name="idCardNumber" value={formData.idCardNumber} onChange={onChange}
+              placeholder="079204001234" required
+            />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>

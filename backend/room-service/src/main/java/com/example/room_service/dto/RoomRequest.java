@@ -28,10 +28,7 @@ public record RoomRequest(
     @Min(value = 1, message = "Số người ở tối đa phải ít nhất là 1")
     Integer maxOccupants,
 
-    @Pattern(
-        regexp = "AVAILABLE|RENTED|MAINTENANCE",
-        message = "Trạng thái phòng chỉ nhận AVAILABLE, RENTED hoặc MAINTENANCE"
-    )
+    @Pattern( regexp = "AVAILABLE|RENTED|MAINTENANCE", message = "Trạng thái phòng chỉ nhận AVAILABLE, RENTED hoặc MAINTENANCE")
     String status,
 
     String description,
