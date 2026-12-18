@@ -50,6 +50,9 @@ public class RoomClient {
             } catch (ResourceAccessException ex) {
                 // Service không hoạt động hoặc timeout
                 throw new RoomServiceUnavailableException("Room Service hiện không phản hồi. Vui lòng thử lại sau.");
+            } catch (IllegalStateException ex) {
+                // Load Balancer không tìm thấy instance nào của room-service
+                throw new RoomServiceUnavailableException("Room Service hiện không có instance nào hoạt động. Vui lòng thử lại sau.");
             } catch (ResourceNotFoundException | RemoteServiceException | RoomServiceUnavailableException ex) {
                 throw ex;
             } catch (RestClientException ex) {
@@ -78,6 +81,8 @@ public class RoomClient {
                 .toBodilessEntity();
             } catch (ResourceAccessException ex) {
                 throw new RoomServiceUnavailableException("Không thể cập nhật trạng thái phòng");
+            } catch (IllegalStateException ex) {
+                throw new RoomServiceUnavailableException("Không thể cập nhật trạng thái phòng: không có instance Room Service");
             } catch (RestClientException ex) {
                 throw new RemoteServiceException("Room Service không thể cập nhật trạng thái phòng");
             }

@@ -31,6 +31,9 @@ public class ContractClient {
 
         } catch (ResourceAccessException ex) {
             throw new IllegalStateException("Contract Service hiện không phản hồi");
+        } catch (IllegalStateException ex) {
+            // Load Balancer không tìm thấy instance nào của contract-service
+            throw new IllegalStateException("Contract Service hiện không phản hồi");
         } catch (RestClientException ex) {
             throw new IllegalArgumentException("Không tìm thấy hoặc không thể kiểm tra hợp đồng");
         }
