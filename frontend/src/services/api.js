@@ -42,7 +42,10 @@ const createApiClient = (baseURL) => {
   return instance;
 };
 
-export const roomApi = createApiClient(import.meta.env.VITE_ROOM_API_URL);
-export const contractApi = createApiClient(import.meta.env.VITE_CONTRACT_API_URL);
-export const billingApi = createApiClient(import.meta.env.VITE_BILLING_API_URL);
-export const tenantApi = createApiClient(import.meta.env.VITE_TENANT_API_URL);
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+
+// Tất cả request đều đi qua API Gateway (8080)
+export const roomApi = createApiClient(API_URL);
+export const contractApi = createApiClient(API_URL);
+export const billingApi = createApiClient(API_URL);
+export const tenantApi = createApiClient(API_URL);
